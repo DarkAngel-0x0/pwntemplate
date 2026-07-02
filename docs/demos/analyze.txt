@@ -1,0 +1,106 @@
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                         __                       __      __                                      ┃
+┃     ______      ______ / /____  ____ ___  ____  / /___ _/ /____                                  ┃
+┃    / __ \ | /| / / __ \/ __/ _ \/ __ `__ \/ __ \/ / __ `/ __/ _ \                                ┃
+┃   / /_/ / |/ |/ / / / / /_/  __/ / / / / / /_/ / / /_/ / /_/  __/                                ┃
+┃   / .___/|__/|__/_/ /_/\__/\___/_/ /_/ /_/ .___/_/\__,_/\__/\___/                                ┃
+┃  /_/                                    /_/                                                      ┃
+┃                                                                                                  ┃
+┃    v1.0.0   pwn analysis  •  verified techniques  •  AI-built exploits                           ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+[+] Workdir: /tmp/tool_demo/pwn_challenge_demo
+[+] Binary copied → /tmp/tool_demo/pwn_challenge_demo/demo
+[*] Analyzing 'demo' …
+[+] Detected libc: /usr/lib/x86_64-linux-gnu/libc.so.6
+[+] Template generated → /tmp/tool_demo/pwn_challenge_demo/xploit.py
+
+──────────────────────────────────  PWN ANALYSIS REPORT  »  demo  ──────────────────────────────────
+  Arch: amd64 / No-PIE / RELRO:Partial
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                    Protections                                                   │
+│                                                                                                  │
+│  NX (No eXecute)                   ✔  Enabled                                                    │
+│  PIE                               ⚠  Disabled — fixed addresses                                 │
+│  Stack Canary                      ⚠  Absent — no canary to bypass                               │
+│  RELRO                             ⚠  Partial — GOT writable                                     │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                              Useful Strings                                                      │
+│                                                                                                  │
+│  String                Address              Inside Function                                      │
+│  ──────────────────────────────────────────────────────────────────────                          │
+│  /bin/sh               not found            —                                                    │
+│  flag.txt              not found            —                                                    │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                       Key Functions                                                              │
+│                                                                                                  │
+│  Function              Source     Address                                                        │
+│  ────────────────────────────────────────────────────────                                        │
+│  system                —          not found                                                      │
+│  open                  —          not found                                                      │
+│  read                  sym        0x401040                                                       │
+│  write                 —          not found                                                      │
+│  puts                  sym        0x401030                                                       │
+│  printf                —          not found                                                      │
+│  gets                  —          not found                                                      │
+│  scanf                 —          not found                                                      │
+│  execve                —          not found                                                      │
+│  mprotect              —          not found                                                      │
+│  mmap                  —          not found                                                      │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                        ROP Gadgets                                                               │
+│                                                                                                  │
+│  Gadget                          Address                                                         │
+│  ────────────────────────────────────────────────────────                                        │
+│  POP_RDI                         0x401146                                                        │
+│  POP_RSI                         not found                                                       │
+│  POP_RDX                         0x40114c                                                        │
+│  POP_RAX                         not found                                                       │
+│  SYSCALL                         not found                                                       │
+│  LEAVE_RET                       not found                                                       │
+│  RET                             0x401016                                                        │
+│  CSU_POP                         not found                                                       │
+│  CSU_CALL                        not found                                                       │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                        Exploitation Technique Checklist (verified)                               │
+│                                                                                                  │
+│  Technique             Status     Why / what's missing                                           │
+│  ────────────────────────────────────────────────────────────────────────────────────────        │
+│  ret2libc              ✔ YES      needs libc leak via puts() then system from libc               │
+│  ret2plt leak          ✔ YES      leak puts(got) → libc base                                     │
+│  ret2csu               ✘ NO       __libc_csu_init popper/caller not both found                   │
+│  SROP                  ✘ NO       no syscall/int 0x80 gadget; no pop rax/eax to set              │
+│                                   sigreturn # and execve #                                       │
+│  one_gadget            ✔ YES      4 candidate(s): 0xe1e6f, 0xff54a, 0xff552 — needs libc         │
+│                                   leak + RIP control.  constraints[0]:  == NULL || r9 ==         │
+│                                   NULL || r9 is a valid argv &  == NULL || r10 == NULL ||        │
+│                                   r10 is a valid envp                                            │
+│  Shellcode (NX off)    ✘ NO       NX enabled — stack/heap not executable                         │
+│  mprotect RWX          ✘ NO       no in-binary mprotect+read and no syscall+POP_RAX for          │
+│                                   the syscall path                                               │
+│  ORW chain             ✘ NO       no syscall gadget for raw open/read/write; no                  │
+│                                   open+read+write available via PLT either                       │
+│  GOT overwrite         ✘ NO       no write-what-where gadget and no format string to             │
+│                                   write GOT                                                      │
+│  ret2dlresolve         ✔ YES      forge reloc → _dl_runtime_resolve(system); stage @             │
+│                                   0x404e00                                                       │
+│  Format String         ✘ NO       no printf(non-literal) call site found                         │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[+] Usage:
+    /tmp/tool_demo/pwn_challenge_demo/xploit.py            # Runs locally
+    /tmp/tool_demo/pwn_challenge_demo/xploit.py GDB        # Local + GDB
+    /tmp/tool_demo/pwn_challenge_demo/xploit.py REMOTE     # Remote
+    Artifacts in: /tmp/tool_demo/pwn_challenge_demo

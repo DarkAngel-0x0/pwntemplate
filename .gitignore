@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.venv/
+venv/
+
+# pwntemplate output
+pwn_challenge_*/
+core.*
+*.core
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store

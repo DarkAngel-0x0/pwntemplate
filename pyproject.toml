@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pwntemplate"
+version = "1.0.0"
+description = "Powerful pwn analysis and AI-assisted exploit-template generator"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "DarkAngel-0x0" }]
+keywords = ["ctf", "pwn", "exploit", "rop", "binary-exploitation", "pwntools"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "pwntools>=4.11",
+    "rich>=13.0",
+    "requests>=2.28",
+    "ROPgadget>=7.0",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic>=0.39"]
+
+[project.urls]
+Homepage = "https://github.com/DarkAngel-0x0/pwntemplate"
+Issues = "https://github.com/DarkAngel-0x0/pwntemplate/issues"
+
+[project.scripts]
+pwntemplate = "pwntemplate.cli:main"
+
+[tool.setuptools]
+packages = ["pwntemplate"]
+
+[tool.setuptools.package-data]
+pwntemplate = ["fuzzer.py"]
